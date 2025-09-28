@@ -1,0 +1,55 @@
+-- T?o database
+IF DB_ID('QuanLyBanHang') IS NULL
+BEGIN
+    CREATE DATABASE QuanLyBanHang;
+END
+GO
+
+USE QuanLyBanHang;
+GO
+
+-- B?ng SanPham
+IF OBJECT_ID('dbo.SanPham') IS NOT NULL DROP TABLE dbo.SanPham;
+CREATE TABLE SanPham(
+    MaSP     VARCHAR(20) PRIMARY KEY,
+    TenSP    NVARCHAR(200) NOT NULL,
+    LoaiSP   NVARCHAR(100) NULL,
+    DonGia   DECIMAL(18,2) NOT NULL DEFAULT 0,
+    SoLuong  INT NOT NULL DEFAULT 0
+);
+GO
+
+-- B?ng KhachHang
+IF OBJECT_ID('dbo.KhachHang') IS NOT NULL DROP TABLE dbo.KhachHang;
+CREATE TABLE KhachHang(
+    MaKH     VARCHAR(20) PRIMARY KEY,
+    TenKH    NVARCHAR(200) NOT NULL,
+    SDT      VARCHAR(20) NULL,
+    DiaChi   NVARCHAR(300) NULL
+);
+GO
+
+-- B?ng HoaDon
+IF OBJECT_ID('dbo.HoaDon') IS NOT NULL DROP TABLE dbo.HoaDon;
+CREATE TABLE HoaDon(
+    MaHD     VARCHAR(20) PRIMARY KEY,
+    NgayLap  DATETIME NOT NULL DEFAULT GETDATE(),
+    MaKH     VARCHAR(20) NULL,
+    TongTien DECIMAL(18,2) NOT NULL DEFAULT 0,
+    CONSTRAINT FK_HoaDon_KhachHang FOREIGN KEY(MaKH) REFERENCES KhachHang(MaKH)
+);
+GO
+
+-- B?ng ChiTietHoaDon
+IF OBJECT_ID('dbo.ChiTietHoaDon') IS NOT NULL DROP TABLE dbo.ChiTietHoaDon;
+CREATE TABLE ChiTietHoaDon(
+    ID INT IDENTITY(1,1) PRIMARY KEY,
+    MaHD VARCHAR(20) NOT NULL,
+    MaSP VARCHAR(20) NOT NULL,
+    SoLuong INT NOT NULL,
+    DonGia DECIMAL(18,2) NOT NULL,
+    ThanhTien AS (SoLuong * DonGia),
+    CONSTRAINT FK_CTHD_HoaDon FOREIGN KEY(MaHD) REFERENCES HoaDon(MaHD),
+    CONSTRAINT FK_CTHD_SanPham FOREIGN KEY(MaSP) REFERENCES SanPham(MaSP)
+);
+GO
